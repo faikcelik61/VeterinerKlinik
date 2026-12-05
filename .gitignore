@@ -1,0 +1,30 @@
+# Derleme çıktıları
+bin/
+obj/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.rsuser
+
+# SQLite veritabanı dosyaları (her bilgisayarda migration ile yeniden oluşur)
+*.db
+*.db-shm
+*.db-wal
+
+# Kullanıcıların yüklediği hayvan fotoğrafları
+**/wwwroot/uploads/
+
+# Gizli ayarlar (bağlantı dizesi parolası, API anahtarı vb. buraya konur, repoya gitmez)
+appsettings.*.local.json
+secrets.json
+.env
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
