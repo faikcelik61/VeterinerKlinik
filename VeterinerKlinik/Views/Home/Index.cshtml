@@ -1,8 +1,38 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="mb-4">
+    <h1 class="h3">@(klinik?.Ad ?? "Pati Veteriner Kliniği")</h1>
+    @if (klinik != null)
+    {
+        <p class="text-muted">Çalışma saatleri: @klinik.AcilisSaati.ToString("HH:mm") - @klinik.KapanisSaati.ToString("HH:mm")</p>
+    }
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-success">Üye Ol</a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success">Giriş Yap</a>
+    }
 </div>
+
+<h2 class="h5">Hizmetlerimiz</h2>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Hizmet</th><th>Süre</th><th>Ücret</th></tr></thead>
+    <tbody>
+        @foreach (var h in hizmetler)
+        {
+            <tr><td>@h.Ad</td><td>@h.SureDakika dk</td><td>@Gorunum.Para(h.Ucret)</td></tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">Veteriner Hekimlerimiz</h2>
+<ul>
+    @foreach (var v in veterinerler)
+    {
+        <li>@v.Unvan @v.AdSoyad - @string.Join(", ", v.Uzmanliklar.Select(u => u.Ad))</li>
+    }
+</ul>
