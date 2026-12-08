@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using VeterinerKlinik.Services;
 
 // Sayı ve tarih biçimi her bilgisayarda aynı olsun (ondalık ayırıcı nokta).
 // Böylece "350.50" gibi ücretler Türkçe Windows'ta da doğru okunur.
@@ -52,6 +53,10 @@ builder.Services.ConfigureApplicationCookie(options =>
         return Task.CompletedTask;
     };
 });
+
+// Servis katmanı: iş kuralları burada. MVC, REST API ve MCP aynı servisleri kullanır.
+builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IAsiService, AsiService>();
 
 var app = builder.Build();
 
