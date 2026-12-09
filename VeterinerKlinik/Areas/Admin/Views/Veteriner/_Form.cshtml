@@ -1,0 +1,67 @@
+@model VeterinerFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek., Op. Dr." />
+        <span asp-validation-for="Unvan"></span>
+    </div>
+    <div class="col-md-8 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon"></span>
+    </div>
+</div>
+
+<h2 class="h6 mt-2">Giriş Hesabı (Veteriner rolü)</h2>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Sifre" class="form-label"></label>
+        <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Sifre"></span>
+        @if (Model.Id != 0)
+        {
+            <div class="form-text">Boş bırakırsanız şifre değişmez.</div>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Uzmanlık Alanları</label>
+        @foreach (var u in Model.UzmanlikSecenekleri)
+        {
+            var secili = Model.SeciliUzmanlikIdleri.Contains(int.Parse(u.Value));
+            var elemanId = "uzmanlik" + u.Value;
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliUzmanlikIdleri" value="@u.Value" id="@elemanId" checked="@secili" />
+                <label class="form-check-label" for="@elemanId">@u.Text</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Verebildiği Hizmetler</label>
+        @foreach (var h in Model.HizmetSecenekleri)
+        {
+            var secili = Model.SeciliHizmetIdleri.Contains(int.Parse(h.Value));
+            var elemanId = "hizmet" + h.Value;
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Value" id="@elemanId" checked="@secili" />
+                <label class="form-check-label" for="@elemanId">@h.Text</label>
+            </div>
+        }
+    </div>
+</div>

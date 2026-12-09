@@ -23,6 +23,20 @@
                 <div class="collapse navbar-collapse" id="anaMenu">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-speedometer2"></i> Admin Paneli</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">Özet</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veteriner Hekimler</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Uzmanlik" asp-action="Index">Uzmanlık Alanları</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Klinik" asp-action="Index">Klinik Bilgileri</a></li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)

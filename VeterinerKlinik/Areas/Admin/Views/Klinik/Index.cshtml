@@ -1,0 +1,53 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Bilgileri";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h1 class="h4 mb-3"><i class="bi bi-hospital"></i> Klinik Bilgileri</h1>
+            <form asp-action="Index" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Adres" class="form-label"></label>
+                    <input asp-for="Adres" class="form-control" />
+                    <span asp-validation-for="Adres"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="AcilisSaati" class="form-label"></label>
+                        <input asp-for="AcilisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="AcilisSaati"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="KapanisSaati" class="form-label"></label>
+                        <input asp-for="KapanisSaati" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                        <span asp-validation-for="KapanisSaati"></span>
+                    </div>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="HaftaSonuAcik" class="form-check-input" />
+                    <label asp-for="HaftaSonuAcik" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-success">Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

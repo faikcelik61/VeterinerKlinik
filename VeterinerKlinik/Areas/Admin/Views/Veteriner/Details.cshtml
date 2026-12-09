@@ -1,0 +1,89 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var yeni = (MusaitlikFormViewModel)ViewBag.YeniMusaitlik;
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h4 mb-1">@Model.Unvan @Model.AdSoyad</h1>
+        <div class="small text-muted">
+            @(Model.Kullanici?.Email ?? "Giriş hesabı yok") · @Model.Telefon
+        </div>
+        <div class="mt-1">
+            @foreach (var u in Model.Uzmanliklar)
+            {
+                <span class="badge text-bg-light border">@u.Ad</span>
+            }
+        </div>
+        <div class="small mt-1">Hizmetler: @string.Join(", ", Model.Hizmetler.Select(h => h.Ad))</div>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Liste</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white"><strong><i class="bi bi-clock"></i> Haftalık Müsaitlik</strong></div>
+            <table class="table align-middle mb-0">
+                <tbody>
+                    @foreach (var gun in Gorunum.HaftaGunleri())
+                    {
+                        var araliklar = Model.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati).ToList();
+                        <tr>
+                            <th style="width: 120px">@Gorunum.GunAdi(gun)</th>
+                            <td>
+                                @if (araliklar.Count == 0)
+                                {
+                                    <span class="text-muted small">Çalışmıyor</span>
+                                }
+                                @foreach (var m in araliklar)
+                                {
+                                    <form asp-action="MusaitlikSil" asp-route-id="@m.Id" method="post" class="d-inline-block me-1 mb-1">
+                                        <span class="badge text-bg-success fs-6 fw-normal">
+                                            @m.BaslangicSaati.ToString("HH:mm") - @m.BitisSaati.ToString("HH:mm")
+                                            <button type="submit" class="btn btn-sm p-0 ms-1 text-white border-0" title="Sil"
+                                                    onclick="return confirm('Bu aralık silinsin mi?');"><i class="bi bi-x-circle"></i></button>
+                                        </span>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-3">
+            <strong class="mb-2">Müsaitlik Aralığı Ekle</strong>
+            <form asp-action="MusaitlikEkle" method="post">
+                <input type="hidden" name="VeterinerId" value="@yeni.VeterinerId" />
+                <div class="mb-2">
+                    <label class="form-label small">Gün</label>
+                    <select name="Gun" class="form-select">
+                        @foreach (var gun in Gorunum.HaftaGunleri())
+                        {
+                            <option value="@((int)gun)">@Gorunum.GunAdi(gun)</option>
+                        }
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <label class="form-label small">Başlangıç</label>
+                        <input name="BaslangicSaati" type="time" value="@yeni.BaslangicSaati.ToString("HH:mm")" step="900" class="form-control" required />
+                    </div>
+                    <div class="col-6 mb-2">
+                        <label class="form-label small">Bitiş</label>
+                        <input name="BitisSaati" type="time" value="@yeni.BitisSaati.ToString("HH:mm")" step="900" class="form-control" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </form>
+            <p class="small text-muted mt-2 mb-0">Hayvan sahipleri yalnızca bu aralıklara (ve klinik çalışma saatlerine) randevu alabilir.</p>
+        </div>
+    </div>
+</div>

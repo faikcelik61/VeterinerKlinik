@@ -78,6 +78,12 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Admin paneli Area olarak: /Admin/Hizmet, /Admin/Veteriner ...
+app.MapControllerRoute(
+        name: "areas",
+        pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
