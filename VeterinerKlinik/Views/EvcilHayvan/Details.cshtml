@@ -1,0 +1,76 @@
+@model EvcilHayvan
+@using VeterinerKlinik.Services
+@{
+    ViewData["Title"] = Model.Ad;
+    var takvim = ViewBag.AsiTakvimi as AsiTakvimi;
+}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div class="d-flex gap-3 align-items-center">
+        @if (!string.IsNullOrEmpty(Model.FotografYolu))
+        {
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="hayvan-foto" />
+        }
+        <div>
+            <h1 class="h3 mb-0">@Model.Ad</h1>
+            <div class="text-muted">@Model.Tur @(string.IsNullOrEmpty(Model.Irk) ? "" : "· " + Model.Irk) · @Gorunum.Yas(Model.DogumTarihi) (@Gorunum.Tarih(Model.DogumTarihi)) · @Model.Kilo kg</div>
+        </div>
+    </div>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-capsule"></i> Aşı Takvimi</strong>
+                <a asp-controller="AsiKaydi" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-sm btn-outline-success"><i class="bi bi-plus-lg"></i> Aşı Ekle</a>
+            </div>
+            <div class="card-body">
+                @if (takvim == null || takvim.Gecmis.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz aşı kaydı yok.</p>
+                }
+                else
+                {
+                    if (takvim.Geciken.Count > 0)
+                    {
+                        <div class="alert alert-danger py-2">
+                            <strong>Gecikmiş aşı:</strong>
+                            @string.Join(", ", takvim.Geciken.Select(a => $"{a.AsiAdi} ({Gorunum.Tarih(a.SonrakiDozTarihi!.Value)})"))
+                        </div>
+                    }
+                    if (takvim.Yaklasan.Count > 0)
+                    {
+                        <div class="alert alert-info py-2">
+                            <strong>Yaklaşan:</strong>
+                            @string.Join(", ", takvim.Yaklasan.Select(a => $"{a.AsiAdi} ({Gorunum.Tarih(a.SonrakiDozTarihi!.Value)})"))
+                        </div>
+                    }
+
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Aşı</th><th>Yapıldı</th><th>Sonraki Doz</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var a in takvim.Gecmis)
+                            {
+                                <tr>
+                                    <td>@a.AsiAdi</td>
+                                    <td>@Gorunum.Tarih(a.YapildigiTarih)</td>
+                                    <td>@(a.SonrakiDozTarihi.HasValue ? Gorunum.Tarih(a.SonrakiDozTarihi.Value) : "-")</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-controller="AsiKaydi" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-link p-0 me-2" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                        <a asp-controller="AsiKaydi" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-link p-0 text-danger" title="Sil"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

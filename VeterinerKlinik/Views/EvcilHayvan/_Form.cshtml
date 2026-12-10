@@ -1,0 +1,52 @@
+@model EvcilHayvan
+@* Create ve Edit sayfalarının ortak form alanları *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" list="turListesi" placeholder="Kedi, Köpek, Kuş..." />
+        <datalist id="turListesi">
+            <option value="Kedi"></option>
+            <option value="Köpek"></option>
+            <option value="Kuş"></option>
+            <option value="Tavşan"></option>
+            <option value="Hamster"></option>
+            <option value="Sürüngen"></option>
+        </datalist>
+        <span asp-validation-for="Tur"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" />
+        <span asp-validation-for="Irk"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi"></span>
+    </div>
+    <div class="col-md-4 mb-3">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" type="number" step="0.01" min="0.01" class="form-control" />
+        <span asp-validation-for="Kilo"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label for="fotograf" class="form-label">Fotoğraf (isteğe bağlı, en fazla 2 MB)</label>
+    <input type="file" id="fotograf" name="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span class="field-validation-error">@Html.ValidationMessage("fotograf")</span>
+    @if (!string.IsNullOrEmpty(Model.FotografYolu))
+    {
+        <div class="mt-2"><img src="@Model.FotografYolu" alt="@Model.Ad" class="hayvan-foto" /> <small class="text-muted">Mevcut fotoğraf</small></div>
+    }
+</div>

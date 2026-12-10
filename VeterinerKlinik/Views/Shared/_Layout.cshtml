@@ -23,6 +23,10 @@
                 <div class="collapse navbar-collapse" id="anaMenu">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a></li>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i> Hayvanlarım</a></li>
+                        }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item dropdown">
