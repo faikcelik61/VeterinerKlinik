@@ -1,0 +1,42 @@
+@model MuayeneNotuViewModel
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h1 class="h4 mb-1"><i class="bi bi-journal-medical"></i> Muayene Notu</h1>
+            <p class="text-muted">@Model.RandevuOzeti</p>
+
+            <form asp-action="MuayeneNotu" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+                <input type="hidden" asp-for="RandevuId" />
+                <input type="hidden" asp-for="RandevuOzeti" />
+
+                <div class="mb-3">
+                    <label asp-for="Teshis" class="form-label"></label>
+                    <textarea asp-for="Teshis" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Teshis"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Tedavi" class="form-label"></label>
+                    <textarea asp-for="Tedavi" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Tedavi"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Notlar" class="form-label"></label>
+                    <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Notlar"></span>
+                </div>
+                <p class="small text-muted">Not kaydedildiğinde randevu "Tamamlandı" durumuna geçer.</p>
+                <button type="submit" class="btn btn-success">Kaydet</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

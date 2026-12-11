@@ -1,0 +1,60 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <h1 class="h4">Randevu #@Model.Id</h1>
+                <span class="badge fs-6 text-bg-@Gorunum.DurumRenk(Model.Durum)">@Gorunum.DurumAdi(Model.Durum)</span>
+            </div>
+
+            @if (Model.Durum == RandevuDurumu.Bekliyor)
+            {
+                <div class="alert alert-warning py-2 small">Randevunuz klinik veya hekim onayı bekliyor.</div>
+            }
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Evcil Hayvan</dt><dd class="col-sm-8">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur)</dd>
+                <dt class="col-sm-4">Hizmet</dt><dd class="col-sm-8">@Model.Hizmet?.Ad</dd>
+                <dt class="col-sm-4">Veteriner Hekim</dt><dd class="col-sm-8">@Model.Veteriner?.Unvan @Model.Veteriner?.AdSoyad</dd>
+                <dt class="col-sm-4">Tarih / Saat</dt><dd class="col-sm-8">@Gorunum.Tarih(Model.BaslangicZamani) - @Model.BitisZamani.ToString("HH:mm")</dd>
+                <dt class="col-sm-4">Süre</dt><dd class="col-sm-8">@Model.SureDakika dakika</dd>
+                <dt class="col-sm-4">Ücret</dt><dd class="col-sm-8">@Gorunum.Para(Model.Ucret)</dd>
+                @if (!string.IsNullOrEmpty(Model.SahipNotu))
+                {
+                    <dt class="col-sm-4">Notunuz</dt><dd class="col-sm-8">@Model.SahipNotu</dd>
+                }
+                <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8">@Gorunum.Tarih(Model.OlusturmaTarihi)</dd>
+            </dl>
+
+            @if (Model.MuayeneNotu != null)
+            {
+                <hr />
+                <h2 class="h6"><i class="bi bi-journal-medical"></i> Muayene Notu</h2>
+                <p class="mb-1"><strong>Teşhis:</strong> @Model.MuayeneNotu.Teshis</p>
+                if (!string.IsNullOrEmpty(Model.MuayeneNotu.Tedavi))
+                {
+                    <p class="mb-1"><strong>Tedavi:</strong> @Model.MuayeneNotu.Tedavi</p>
+                }
+                if (!string.IsNullOrEmpty(Model.MuayeneNotu.Notlar))
+                {
+                    <p class="mb-1"><strong>Notlar:</strong> @Model.MuayeneNotu.Notlar</p>
+                }
+            }
+
+            <div class="mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">Randevularım</a>
+                @if ((Model.Durum == RandevuDurumu.Bekliyor || Model.Durum == RandevuDurumu.Onaylandi) && Model.BaslangicZamani > DateTime.Now)
+                {
+                    <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger">İptal Et</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

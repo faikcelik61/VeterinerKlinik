@@ -17,6 +17,7 @@
         </div>
     </div>
     <div>
+        <a asp-controller="Randevu" asp-action="Create" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
     </div>
@@ -73,4 +74,34 @@
         </div>
     </div>
 
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white"><strong><i class="bi bi-journal-medical"></i> Randevu ve Muayene Geçmişi</strong></div>
+            <div class="card-body">
+                @if (Model.Randevular.Count == 0)
+                {
+                    <p class="text-muted mb-0">Henüz randevu yok.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var r in Model.Randevular.OrderByDescending(r => r.BaslangicZamani))
+                        {
+                            <li class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-controller="Randevu" asp-action="Details" asp-route-id="@r.Id">@r.Hizmet?.Ad</a>
+                                    <span class="badge text-bg-@Gorunum.DurumRenk(r.Durum)">@Gorunum.DurumAdi(r.Durum)</span>
+                                </div>
+                                <div class="small text-muted">@Gorunum.Tarih(r.BaslangicZamani) · @r.Veteriner?.Unvan @r.Veteriner?.AdSoyad</div>
+                                @if (r.MuayeneNotu != null)
+                                {
+                                    <div class="small mt-1"><strong>Teşhis:</strong> @r.MuayeneNotu.Teshis</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
 </div>

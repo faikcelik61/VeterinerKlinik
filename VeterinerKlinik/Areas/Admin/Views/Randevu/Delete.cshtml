@@ -1,0 +1,18 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevuyu Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h1 class="h4 text-danger">Randevuyu Sil</h1>
+            <p>@Model.EvcilHayvan?.Ad · @Model.Hizmet?.Ad · @Model.Veteriner?.AdSoyad · @Gorunum.Tarih(Model.BaslangicZamani)</p>
+            <p class="small text-muted">Randevu ve varsa muayene notu kalıcı olarak silinir. Normalde iptal/ret tercih edilmelidir.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>

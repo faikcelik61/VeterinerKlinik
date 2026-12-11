@@ -26,6 +26,12 @@
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="EvcilHayvan" asp-action="Index"><i class="bi bi-heart"></i> Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Index"><i class="bi bi-calendar-check"></i> Randevularım</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Randevu" asp-action="Create"><i class="bi bi-plus-circle"></i> Randevu Al</a></li>
+                        }
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="VeterinerPanel" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i> Hekim Paneli</a></li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
@@ -33,6 +39,7 @@
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-speedometer2"></i> Admin Paneli</a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">Özet</a></li>
+                                    <li><a class="dropdown-item" asp-area="Admin" asp-controller="Randevu" asp-action="Index">Randevular</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-area="Admin" asp-controller="Veteriner" asp-action="Index">Veteriner Hekimler</a></li>

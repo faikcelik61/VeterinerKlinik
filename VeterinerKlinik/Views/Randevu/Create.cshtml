@@ -1,0 +1,125 @@
+@model RandevuOlusturViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card p-4">
+            <h1 class="h4 mb-1"><i class="bi bi-calendar-plus"></i> Randevu Al</h1>
+            <p class="text-muted small">Hizmeti ve tarihi seçin; hekimlerin boş saatleri listelenecek. Randevunuz "Bekliyor" olarak oluşur, klinik onaylayınca kesinleşir.</p>
+
+            <form asp-action="Create" method="post" id="randevuFormu">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="Model.HayvanSecenekleri" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId"></span>
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="Model.HizmetSecenekleri" class="form-select">
+                            <option value="">Seçiniz</option>
+                        </select>
+                        <span asp-validation-for="HizmetId"></span>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label asp-for="Tarih" class="form-label"></label>
+                        <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Tarih"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VeterinerId" class="form-label"></label>
+                        <select asp-for="VeterinerId" asp-items="Model.VeterinerSecenekleri" class="form-select">
+                            <option value="">Seçiniz (veya aşağıdan saat seçin)</option>
+                        </select>
+                        <span asp-validation-for="VeterinerId"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Saat" class="form-label"></label>
+                        <input asp-for="Saat" type="time" asp-format="{0:HH:mm}" step="900" class="form-control" />
+                        <span asp-validation-for="Saat"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label fw-semibold">Boş saatler</div>
+                    <div id="uygunSaatler" class="border rounded p-3 bg-light small text-muted">Hizmet ve tarih seçiniz.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SahipNotu" class="form-label"></label>
+                    <textarea asp-for="SahipNotu" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="SahipNotu"></span>
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevu Talebi Oluştur</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // jQuery: hizmet / tarih / hekim değişince sunucudan boş saatleri al ve buton olarak göster.
+        // Sunucudaki hesap IRandevuService ile yapılır (hekim müsaitliği + klinik saatleri + hizmet süresi + mevcut randevular).
+        $(function () {
+            const $hizmet = $('#HizmetId'), $tarih = $('#Tarih'), $hekim = $('#VeterinerId'),
+                  $saat = $('#Saat'), $kutu = $('#uygunSaatler');
+
+            function saatleriGetir() {
+                const hizmetId = $hizmet.val(), tarih = $tarih.val();
+                if (!hizmetId || !tarih) {
+                    $kutu.text('Hizmet ve tarih seçiniz.');
+                    return;
+                }
+                $kutu.text('Yükleniyor...');
+
+                $.getJSON('@Url.Action("UygunSaatler")', { hizmetId: hizmetId, tarih: tarih, veterinerId: $hekim.val() || null })
+                    .done(function (liste) {
+                        $kutu.empty();
+                        if (liste.length === 0) {
+                            $kutu.text('Bu hizmeti verebilen hekim yok veya klinik bu gün kapalı.');
+                            return;
+                        }
+                        liste.forEach(function (h) {
+                            const $satir = $('<div class="mb-2"></div>').append($('<div class="fw-semibold text-dark mb-1"></div>').text(h.veterinerAdi));
+                            if (h.saatler.length === 0) {
+                                $satir.append($('<span class="text-muted"></span>').text('Bu gün boş saati yok.'));
+                            }
+                            h.saatler.forEach(function (s) {
+                                const secili = String(h.veterinerId) === $hekim.val() && $saat.val() === s;
+                                $('<button type="button" class="btn btn-sm slot-btn me-1 mb-1"></button>')
+                                    .addClass(secili ? 'btn-success' : 'btn-outline-success')
+                                    .text(s)
+                                    .on('click', function () {
+                                        $hekim.val(h.veterinerId);
+                                        $saat.val(s).trigger('change');
+                                        $kutu.find('.slot-btn').removeClass('btn-success').addClass('btn-outline-success');
+                                        $(this).removeClass('btn-outline-success').addClass('btn-success');
+                                    })
+                                    .appendTo($satir);
+                            });
+                            $kutu.append($satir);
+                        });
+                    })
+                    .fail(function () { $kutu.text('Saatler alınamadı.'); });
+            }
+
+            $hizmet.on('change', saatleriGetir);
+            $tarih.on('change', saatleriGetir);
+            $hekim.on('change', saatleriGetir);
+            saatleriGetir();
+        });
+    </script>
+}

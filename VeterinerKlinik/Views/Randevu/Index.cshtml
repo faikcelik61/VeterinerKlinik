@@ -1,0 +1,50 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevularım";
+    var simdi = DateTime.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0"><i class="bi bi-calendar-check"></i> Randevularım</h1>
+    <a asp-action="Create" class="btn btn-success"><i class="bi bi-plus-lg"></i> Randevu Al</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card p-5 text-center text-muted">Henüz randevunuz yok.</div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Tarih</th><th>Hayvan</th><th>Hizmet</th><th>Hekim</th><th>Ücret</th><th>Durum</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Gorunum.Tarih(r.BaslangicZamani)<div class="small text-muted">@r.SureDakika dk</div></td>
+                            <td>@r.EvcilHayvan?.Ad</td>
+                            <td>@r.Hizmet?.Ad</td>
+                            <td>@r.Veteriner?.Unvan @r.Veteriner?.AdSoyad</td>
+                            <td class="text-nowrap">@Gorunum.Para(r.Ucret)</td>
+                            <td><span class="badge text-bg-@Gorunum.DurumRenk(r.Durum)">@Gorunum.DurumAdi(r.Durum)</span></td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                                @if ((r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi) && r.BaslangicZamani > simdi)
+                                {
+                                    <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

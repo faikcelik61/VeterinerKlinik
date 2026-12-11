@@ -78,6 +78,8 @@ public class AccountController : Controller
         var user = await _userManager.FindByEmailAsync(model.Email);
         if (user != null && await _userManager.IsInRoleAsync(user, Roller.Admin))
             return Redirect("/Admin");
+        if (user != null && await _userManager.IsInRoleAsync(user, Roller.Veteriner))
+            return RedirectToAction("Index", "VeterinerPanel");
 
         return RedirectToAction("Index", "Home");
     }

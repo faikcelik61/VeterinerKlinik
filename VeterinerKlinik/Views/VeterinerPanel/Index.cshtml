@@ -1,0 +1,83 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    var hekim = (Veteriner)ViewBag.Hekim;
+    var seciliDurum = ViewBag.Durum as RandevuDurumu?;
+    var gecmis = (bool)ViewBag.Gecmis;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h4 mb-0"><i class="bi bi-clipboard2-pulse"></i> @hekim.Unvan @hekim.AdSoyad - Randevularım</h1>
+    <div class="btn-group">
+        <a asp-action="Index" class="btn btn-sm @(gecmis ? "btn-outline-success" : "btn-success")">Bugün ve sonrası</a>
+        <a asp-action="Index" asp-route-gecmis="true" class="btn btn-sm @(gecmis ? "btn-success" : "btn-outline-success")">Geçmiş</a>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="gecmis" value="@gecmis.ToString().ToLower()" />
+    <div class="col-auto">
+        <select name="durum" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(seciliDurum == d)">@Gorunum.DurumAdi(d)</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="card p-5 text-center text-muted">Bu filtreye uygun randevu yok.</div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Tarih</th><th>Hayvan</th><th>Sahibi</th><th>Hizmet</th><th>Durum</th><th class="text-end">İşlem</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@Gorunum.Tarih(r.BaslangicZamani)<div class="small text-muted">@r.SureDakika dk</div></td>
+                            <td>@r.EvcilHayvan?.Ad <div class="small text-muted">@r.EvcilHayvan?.Tur @r.EvcilHayvan?.Irk · @r.EvcilHayvan?.Kilo kg</div></td>
+                            <td>@r.EvcilHayvan?.Sahip?.AdSoyad<div class="small text-muted">@r.EvcilHayvan?.Sahip?.PhoneNumber</div></td>
+                            <td>@r.Hizmet?.Ad
+                                @if (!string.IsNullOrEmpty(r.SahipNotu))
+                                {
+                                    <div class="small text-muted"><i class="bi bi-chat-left-text"></i> @r.SahipNotu</div>
+                                }
+                            </td>
+                            <td><span class="badge text-bg-@Gorunum.DurumRenk(r.Durum)">@Gorunum.DurumAdi(r.Durum)</span></td>
+                            <td class="text-end text-nowrap">
+                                @if (r.Durum == RandevuDurumu.Bekliyor)
+                                {
+                                    <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Onayla</button>
+                                    </form>
+                                }
+                                @if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                                {
+                                    <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Randevuyu reddetmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reddet</button>
+                                    </form>
+                                }
+                                @if (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                                {
+                                    <a asp-action="MuayeneNotu" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-journal-medical"></i> @(r.MuayeneNotu == null ? "Muayene Notu" : "Notu Düzenle")
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
