@@ -52,7 +52,7 @@
                     <ul class="navbar-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><span class="nav-link"><i class="bi bi-person-circle"></i> @User.Identity.Name</span></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Profil" asp-action="Index"><i class="bi bi-person-circle"></i> @User.Identity.Name</a></li>
                             <li class="nav-item">
                                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-link nav-link"><i class="bi bi-box-arrow-right"></i> Çıkış</button>

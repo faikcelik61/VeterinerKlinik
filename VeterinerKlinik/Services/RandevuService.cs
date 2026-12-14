@@ -28,7 +28,8 @@ public class RandevuService : IRandevuService
         _db = db;
     }
 
-    // Sadece "Bekliyor" ve "Onaylandi" randevular hekimin zamanını doldurur.
+    // İptal edilebilir randevular: "Bekliyor" ve "Onaylandi".
+    // (Zaman doluluğu hesabında bunlara ek olarak "Tamamlandi" da sayılır; Reddedildi/IptalEdildi saati boşaltır.)
     private static bool AktifMi(RandevuDurumu d) => d == RandevuDurumu.Bekliyor || d == RandevuDurumu.Onaylandi;
 
     private async Task<Klinik> KlinikGetirAsync() =>
@@ -56,10 +57,10 @@ public class RandevuService : IRandevuService
         var gunSonu = gunBasi.AddDays(1);
         var hekimIdleri = hekimler.Select(v => v.Id).ToList();
 
-        // O gün bu hekimlerin dolu olduğu aralıklar
+        // O gün bu hekimlerin dolu olduğu aralıklar (reddedilen ve iptal edilenler hariç)
         var doluAraliklar = await _db.Randevular.AsNoTracking()
             .Where(r => hekimIdleri.Contains(r.VeterinerId)
-                        && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                        && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
                         && r.BaslangicZamani < gunSonu && r.BitisZamani > gunBasi)
             .Select(r => new { r.VeterinerId, r.BaslangicZamani, r.BitisZamani })
             .ToListAsync();
@@ -181,7 +182,7 @@ public class RandevuService : IRandevuService
         // Çakışma: iki aralık [a,b) ve [c,d) şu durumda çakışır: a < d ve c < b
         var cakisan = await _db.Randevular.AsNoTracking()
             .Where(r => r.VeterinerId == hekim.Id
-                        && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                        && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
                         && r.BaslangicZamani < bitis && r.BitisZamani > baslangic)
             .OrderBy(r => r.BaslangicZamani)
             .Select(r => new { r.BaslangicZamani, r.BitisZamani })
@@ -192,7 +193,7 @@ public class RandevuService : IRandevuService
 
         var hayvanCakismasi = await _db.Randevular.AsNoTracking()
             .AnyAsync(r => r.EvcilHayvanId == evcilHayvanId
-                           && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                           && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
                            && r.BaslangicZamani < bitis && r.BitisZamani > baslangic);
         if (hayvanCakismasi)
             return "Evcil hayvanınızın bu saat aralığında başka bir randevusu var.";

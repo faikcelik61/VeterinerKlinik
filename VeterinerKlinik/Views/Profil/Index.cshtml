@@ -1,0 +1,75 @@
+@model ApplicationUser
+@{
+    ViewData["Title"] = "Profilim";
+    var roller = (IList<string>)ViewBag.Roller;
+    string mcpAdresi = ViewBag.McpAdresi;
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <h1 class="h5"><i class="bi bi-person-circle"></i> Profilim</h1>
+            <dl class="mb-0">
+                <dt>Ad Soyad</dt><dd>@Model.AdSoyad</dd>
+                <dt>E-posta</dt><dd>@Model.Email</dd>
+                <dt>Telefon</dt><dd>@(Model.PhoneNumber ?? "-")</dd>
+                <dt>Rol</dt><dd>@string.Join(", ", roller)</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <h2 class="h5"><i class="bi bi-robot"></i> Yapay Zekâ Asistanı Bağlantısı (MCP)</h2>
+            <p class="small text-muted">
+                Bu uygulama bir <strong>MCP sunucusu</strong> içerir. Claude Desktop, VS Code veya MCP Inspector gibi bir istemciye
+                aşağıdaki adresi ve token'ı girerek asistana "Pamuk'un bir sonraki aşısı ne zaman?" gibi sorular sorabilirsiniz.
+                Asistan sadece <strong>sizin</strong> verilerinize erişebilir.
+            </p>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold">MCP adresi</label>
+                <input class="form-control font-monospace" value="@mcpAdresi" readonly onclick="this.select()" />
+            </div>
+
+            @if (string.IsNullOrEmpty(Model.McpToken))
+            {
+                <p class="mb-2">Henüz bir MCP token'ınız yok.</p>
+            }
+            else
+            {
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Token (Authorization: Bearer ...)</label>
+                    <input class="form-control font-monospace" value="@Model.McpToken" readonly onclick="this.select()" />
+                    <div class="form-text">Bu token şifre gibidir, kimseyle paylaşmayın.</div>
+                </div>
+            }
+
+            <div class="d-flex gap-2">
+                <form asp-action="TokenUret" method="post">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-key"></i> @(string.IsNullOrEmpty(Model.McpToken) ? "Token Üret" : "Yeni Token Üret")
+                    </button>
+                </form>
+                @if (!string.IsNullOrEmpty(Model.McpToken))
+                {
+                    <form asp-action="TokenSil" method="post">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Token'ı Sil</button>
+                    </form>
+                }
+            </div>
+
+            <details class="mt-3 small">
+                <summary>Kullanılabilir araçlar</summary>
+                <ul class="mt-2 mb-0">
+                    <li><code>hizmetleri_listele</code> - hizmetler, süre ve ücret</li>
+                    <li><code>evcil_hayvanlarim</code> - kayıtlı hayvanlarınız</li>
+                    <li><code>uygun_saatler(hizmetId, tarih)</code> - o gün boş hekim ve saatler</li>
+                    <li><code>asi_takvimi(hayvanAdi)</code> - geçmiş ve yaklaşan aşılar</li>
+                    <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarih, saat)</code> - "Bekliyor" randevu oluşturur</li>
+                    <li><code>randevularim</code> - yaklaşan randevularınız</li>
+                </ul>
+            </details>
+        </div>
+    </div>
+</div>

@@ -1,7 +1,10 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinik.Auth;
 using VeterinerKlinik.Data;
+using VeterinerKlinik.Mcp;
 using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
@@ -58,6 +61,18 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IAsiService, AsiService>();
 
+// MCP: istemci "Authorization: Bearer <token>" başlığıyla gelir, token kullanıcıya çevrilir.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthHandler>(McpTokenAuthHandler.SemaAdi, _ => { });
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("McpPolitikasi", policy => policy
+        .AddAuthenticationSchemes(McpTokenAuthHandler.SemaAdi)
+        .RequireAuthenticatedUser()));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<KlinikMcpAraclari>();
+
 var app = builder.Build();
 
 // Migration'ları uygula, rolleri / admini / örnek verileri oluştur
@@ -88,5 +103,8 @@ app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// MCP sunucusu: /mcp adresinde, token ile korunur
+app.MapMcp("/mcp").RequireAuthorization("McpPolitikasi");
 
 app.Run();
