@@ -40,6 +40,15 @@ body {
   border-color: #dc3545;
 }
 
+/* Ana sayfa karşılama alanı */
+.hero {
+  background: linear-gradient(120deg, #ccfbf1, #e0f2fe);
+  border-radius: 1rem;
+}
+.istatistik-kart .display-6 {
+  font-weight: 600;
+  color: #0f766e;
+}
 .hayvan-foto {
   width: 64px;
   height: 64px;
